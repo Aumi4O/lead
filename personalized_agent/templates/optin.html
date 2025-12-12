@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Luxury Concierge Opt-In</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.min.css" />
+    <style>
+      body { padding: 2rem; max-width: 900px; margin: auto; }
+      header { margin-bottom: 2rem; }
+      #insights ul { list-style: disc; padding-left: 1.5rem; }
+      .card { border: 1px solid #eee; padding: 1rem; margin-bottom: 1rem; border-radius: 6px; }
+      footer { margin-top: 2rem; font-size: 0.875rem; color: #666; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>White-Glove Luxury Concierge</h1>
+      <p>Opt in for AI-assisted curation with human review. We deliver a shortlist within 24 hours.</p>
+    </header>
+
+    <section id="signup" class="card">
+      <h2>Tell us what you're hunting</h2>
+      <form id="optin-form">
+        <label>Name <input type="text" name="name" required /></label>
+        <label>Email <input type="email" name="email" required /></label>
+        <label>Brand focus <input type="text" name="brand_focus" placeholder="e.g., Hermès, Cartier" /></label>
+        <label>Categories (comma separated) <input type="text" name="categories" placeholder="watches, handbags" /></label>
+        <label>Budget <input type="text" name="budget" placeholder="$5k-$20k" /></label>
+        <label>Preferences <textarea name="preferences" rows="3" placeholder="Metal, size, delivery timeline..."></textarea></label>
+        <button type="submit" class="button">Request curation</button>
+      </form>
+      <p id="form-status"></p>
+    </section>
+
+    <section id="insights" class="card">
+      <h2>Daily Luxury Buying Insights</h2>
+      {% if insights.snapshot_date %}
+      <div class="meta">Last updated: {{ insights.snapshot_date }}</div>
+      <h3>Trending brands</h3>
+      <ul>
+        {% for brand in insights.top_brands %}
+        <li>{{ brand.brand }} — {{ brand.count }}</li>
+        {% endfor %}
+      </ul>
+      <h3>Trending categories</h3>
+      <ul>
+        {% for cat in insights.top_categories %}
+        <li>{{ cat.category }} — {{ cat.count }}</li>
+        {% endfor %}
+      </ul>
+      <h3>What we're seeing</h3>
+      <ul>
+        {% for snippet in insights.snippets %}
+        <li>{{ snippet }}</li>
+        {% endfor %}
+      </ul>
+      <p class="meta">Methodology: {{ insights.methodology }}</p>
+      {% else %}
+      <p>Insights will appear here after the first daily run.</p>
+      {% endif %}
+    </section>
+
+    <section id="faq" class="card">
+      <h2>Concierge FAQ</h2>
+      <h3>What happens after I opt in?</h3>
+      <p>We curate 3–5 options that fit your brand, style, and budget, then a human associate verifies availability.</p>
+      <h3>How fast is the first reply?</h3>
+      <p>Usually within 24 hours. Complex sourcing may take slightly longer.</p>
+    </section>
+
+    <section id="recent" class="card">
+      <h2>Recently curated</h2>
+      {% if recent %}
+        {% for optin in recent %}
+        <div>
+          <strong>{{ optin.name }}</strong> — {{ optin.brand_focus or "Multi-brand" }} • {{ optin.status }}
+        </div>
+        {% endfor %}
+      {% else %}
+      <p>You're early! Be the first to try the concierge.</p>
+      {% endif %}
+    </section>
+
+    <footer>
+      © {{ 2025 }} Your Brand Concierge · concierge@example.com
+    </footer>
+
+    <script>
+      const form = document.getElementById('optin-form');
+      const statusEl = document.getElementById('form-status');
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        statusEl.textContent = 'Submitting...';
+        const formData = new FormData(form);
+        const payload = {
+          name: formData.get('name'),
+          email: formData.get('email'),
+          brand_focus: formData.get('brand_focus') || null,
+          categories: (formData.get('categories') || '').split(',').map(s => s.trim()).filter(Boolean),
+          budget: formData.get('budget') || null,
+          preferences: formData.get('preferences') || null,
+        };
+        try {
+          const res = await fetch('/opt-in', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error('Failed to submit');
+          const data = await res.json();
+          statusEl.textContent = 'Thanks! A curator is on it.';
+          form.reset();
+        } catch (err) {
+          statusEl.textContent = 'Something went wrong. Please try again.';
+        }
+      });
+    </script>
+  </body>
+</html>
+
+

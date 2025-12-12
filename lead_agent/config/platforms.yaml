@@ -1,0 +1,27 @@
+mastodon:
+  enabled: true
+  hashtags: ["lookingtobuy", "recommendme", "luxury"]
+  limit: 40
+  lookback_hours: 72
+
+bluesky:
+  enabled: true
+  search_queries: ["need recommendations", "where can i buy", "looking for", "budget for"]
+  limit: 40
+  lookback_hours: 72
+
+youtube:
+  enabled: true
+  search_queries: ["unboxing", "buyer guide", "first impressions luxury"]
+  channel_ids: []
+  limit: 25
+  lookback_hours: 72
+
+reddit:
+  enabled: true
+  feeds:
+    - https://www.reddit.com/r/watches/new/.rss
+    - https://www.reddit.com/r/handbags/new/.rss
+  lookback_hours: 72
+
+

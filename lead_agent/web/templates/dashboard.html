@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Lead Agent Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/milligram/1.4.1/milligram.min.css" />
+    <style>
+      body { padding: 2rem; }
+      table { width: 100%; }
+      .score { font-weight: bold; }
+      .meta { font-size: 0.875rem; color: #666; }
+    </style>
+  </head>
+  <body>
+    <h1>Lead Agent Dashboard</h1>
+    <section>
+      <strong>Total prospects:</strong> {{ stats.total }} |
+      <strong>Contacted:</strong> {{ stats.contacted }}
+    </section>
+    <form method="get" style="margin: 1rem 0;">
+      <label>
+        Min score
+        <input type="number" name="min_score" value="{{ min_score }}" step="1" min="0" />
+      </label>
+      <label>
+        Include contacted
+        <input type="checkbox" name="include_contacted" value="true" {% if include_contacted %}checked{% endif %}/>
+      </label>
+      <button type="submit" class="button">Filter</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Score</th>
+          <th>Platform</th>
+          <th>Content</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for prospect in prospects %}
+        <tr>
+          <td class="score">{{ prospect.score }}</td>
+          <td>{{ prospect.platform }}</td>
+          <td>
+            <div class="meta">
+              Posted {{ prospect.posted_at }} |
+              {% if prospect.matched_brands %}Brands: {{ prospect.matched_brands|join(", ") }}{% endif %}
+            </div>
+            <p>{{ (prospect.content or '')[:280] }}{% if (prospect.content or '')|length > 280 %}...{% endif %}</p>
+            <div class="meta">
+              {{ prospect.reasons|join(" • ") }}
+            </div>
+          </td>
+          <td>
+            {% if prospect.url %}
+            <a class="button button-outline" href="{{ prospect.url }}" target="_blank">Open</a>
+            {% endif %}
+            {% if not prospect.contacted %}
+            <button class="button" onclick="markContacted({{ prospect.id }}); return false;">Mark contacted</button>
+            {% else %}
+            <span>Contacted</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <script>
+      async function markContacted(id) {
+        await fetch(`/prospects/${id}/contacted`, {method: 'POST'});
+        window.location.reload();
+      }
+    </script>
+  </body>
+</html>
+

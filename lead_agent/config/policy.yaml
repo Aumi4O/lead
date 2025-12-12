@@ -1,0 +1,17 @@
+timezone: "UTC"
+quiet_hours_local:
+  start: "22:00"
+  end: "07:00"
+max_daily_outbound: 40
+review_required_score: 70
+cooldown_days_per_user: 7
+per_platform_caps:
+  mastodon: 15
+  bluesky: 15
+  youtube: 5
+  reddit: 10
+blocked_words:
+  - giveaway
+  - contest
+
+
